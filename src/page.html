@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6ef">
+<title>Reflow Viz</title>
+<style>/*__STYLES__*/</style>
+</head>
+<body>
+<header class="nav"><div class="navinner">
+<a class="brand" href="#top" aria-label="Reflow Viz 첫 화면">Reflow Viz</a>
+<nav><a href="#experiment" class="navactive">실험실</a><button id="show-method" class="plain" aria-haspopup="dialog" aria-controls="method">구현 디테일</button></nav>
+</div></header>
+<main id="top">
+<section class="hero">
+<div><h1>궤적은 얼마나 <em>곧아질까?</em></h1>
+<p>같은 출발점에서 Reflow 전후의 생성 궤적과 도착에 필요한 스텝 수를 비교해 보세요.</p></div>
+<div class="status" id="training-progress" role="status" hidden><b id="run-status"></b><small id="status-percent"></small></div>
+</section>
+<div class="layout" id="experiment">
+<aside class="settings panel">
+<h2>실험 설정</h2>
+<h3>목표 분포</h3>
+<div class="presets" role="group" aria-label="목표 분포 선택">
+<button data-preset="peaks" aria-pressed="true"><canvas aria-hidden="true"></canvas><span>두 봉우리</span></button>
+<button data-preset="moons" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Two Moons</span></button>
+<button data-preset="ring" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>원형 고리</span></button>
+<button data-preset="spiral" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Spiral</span></button>
+</div>
+<div class="rule"></div><div class="row"><h3>분포 편집</h3><button id="reset-center" class="textbtn">위치 초기화</button></div>
+<div class="editor" id="editor"><canvas id="editor-canvas" aria-hidden="true"></canvas><div id="handles"></div></div>
+<div class="rule"></div>
+<div class="row"><h3>랜덤 시드</h3><output id="seed-code" class="seed-num">42</output></div>
+<button id="new-seed" class="widebtn"><span aria-hidden="true">⤨</span> 새 시드로 실험</button>
+<p id="run-note" class="help runnote" aria-live="polite"></p>
+</aside>
+<div class="work">
+<section class="panel comparison" aria-labelledby="compare-heading">
+<div class="sectiontop"><h2 id="compare-heading">궤적 비교</h2><p>표준 가우시안에서 뽑은 같은 출발점 40개로 비교해요.</p></div>
+<div class="plotgrid">
+  <article class="plotCard before" aria-labelledby="random-pair-title">
+    <div class="plothead"><h3 class="modelname" id="random-pair-title"><i></i>Independent coupling</h3><span class="modelcode">1-Rectified Flow</span></div>
+    <div class="plot-pair">
+      <figure><figcaption>학습용 직선 <span>교차점 <strong id="lines-0">–</strong></span></figcaption>
+        <div class="plot-stage"><canvas id="lines-before" class="plot" aria-label="Independent coupling의 학습용 직선"></canvas></div></figure>
+      <figure><figcaption>생성 궤적</figcaption>
+        <div class="plot-stage">
+          <canvas id="paths-before" class="plot" aria-label="Independent coupling으로 학습한 첫 모델의 생성 궤적"></canvas>
+          <div id="first-pending" class="reflow-prompt">
+            <button type="button" id="train-first">첫 모델 학습</button>
+          </div>
+        </div></figure>
+    </div>
+  </article>
+  <article class="plotCard after" aria-labelledby="reflow-pair-title">
+    <div class="plothead"><h3 class="modelname" id="reflow-pair-title"><i></i>Rectified coupling</h3><span class="modelcode">2-Rectified Flow</span></div>
+    <div class="plot-pair">
+      <figure><figcaption>학습용 직선 <span>교차점 <strong id="lines-1">–</strong></span></figcaption>
+        <div class="plot-stage">
+          <canvas id="lines-after" class="plot" aria-label="Rectified coupling의 학습용 직선"></canvas>
+          <div id="pairs-pending" class="reflow-prompt">
+            <button type="button" id="make-pairs" title="첫 모델 학습 후 사용" disabled>Rectified pair 생성</button>
+          </div>
+        </div></figure>
+      <figure><figcaption>생성 궤적</figcaption>
+        <div class="plot-stage">
+          <canvas id="paths-after" class="plot" aria-label="Rectified coupling으로 학습한 두 번째 모델의 생성 궤적"></canvas>
+          <div id="reflow-pending" class="reflow-prompt">
+            <button type="button" id="train-reflow" title="Rectified pair 생성 후 사용" disabled>Reflow 학습</button>
+          </div>
+        </div></figure>
+    </div>
+  </article>
+</div>
+<div class="stepbar plot-stepbar"><label for="plot-steps">Euler 스텝</label><input type="range" id="plot-steps" min="1" max="32" step="1" value="4"><output for="plot-steps" id="plot-steps-val">4</output></div>
+<div class="timeline"><button id="play" class="play" aria-label="궤적 재생"><span aria-hidden="true">▶</span></button><label for="time">생성 시간</label><input type="range" id="time" min="0" max="100" value="100"><output id="time-val">t = 1.00</output></div>
+<div class="comparefoot"><div class="legend"><span><i class="origin"></i>출발점</span><span><i class="sample"></i>목표 표본</span><span><i class="hit">×</i>교차점</span></div>
+<div class="plotfilters"><label class="check"><input type="checkbox" id="marks" checked>교차점 표시</label><label class="check" title="현재 생성 시간에서 각 모델이 예측한 속도"><input type="checkbox" id="show-field" aria-controls="paths-before paths-after" disabled>벡터장 표시</label></div></div>
+</section>
+<section class="panel arrivals" aria-labelledby="arrival-heading">
+<div class="sectiontop"><h2 id="arrival-heading">몇 스텝이면 도착할까?</h2><p>기준 도착점의 허용 반경 안에 들어온 평가 샘플 128개의 비율이에요.</p></div>
+<div class="thresholds"><div><label for="radius">허용 반경 <output id="radius-val">0.30</output></label><input type="range" id="radius" min="0.05" max="1" step="0.05" value="0.30"></div><div><label for="goal">목표 도착률 <output id="goal-val">90%</output></label><input type="range" id="goal" min="50" max="100" step="1" value="90"></div></div>
+<div class="arrbody"><div class="chartframe"><canvas id="success-chart" aria-label="Euler 스텝에 따른 두 모델의 도착률"></canvas></div><div class="readouts"><h3>최소 스텝</h3><div class="read-before"><span><i></i>Reflow 전</span><output id="minimum-0">–</output></div><div class="read-after"><span><i></i>Reflow 후</span><output id="minimum-1">–</output></div></div></div>
+<div class="stepresults" aria-live="polite"><strong id="rate-heading">4스텝 도착률</strong><span id="rate-0"></span><span id="rate-1"></span></div>
+</section>
+</div></div>
+<details id="math-background" class="panel math-background">
+<summary><h2 id="math-heading">수학적 배경</h2></summary>
+<div class="math-grid">
+  <article>
+    <h3>학습용 직선은 두 끝점으로 정해요</h3>
+    <p>위쪽 행에서는 출발 분포 <i>p</i><sub>src</sub>에서 노이즈를, 목표 분포 <i>p</i><sub>tgt</sub>에서 데이터를 독립적으로 뽑아요. 두 끝점의 결합분포를 <strong>independent coupling</strong>이라고 하고, π<sup>(0)</sup> = <i>p</i><sub>src</sub> ⊗ <i>p</i><sub>tgt</sub>로 써요. 이 분포에서 뽑은 표본 (<i>x</i><sub>0</sub>, <i>x</i><sub>1</sub>) 하나가 <strong>pair</strong>예요.</p>
+    <div class="math-formula"><math display="block" aria-label="엑스 티는 일 마이너스 티 곱하기 출발점 더하기 티 곱하기 도착점">
+      <msub><mi>𝒙</mi><mi>t</mi></msub><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo><msub><mi>𝒙</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><msub><mi>𝒙</mi><mn>1</mn></msub>
+    </math></div>
+    <p>왼쪽 칸의 점은 <i>t</i> = 0에서 출발점, <i>t</i> = ½에서 중점, <i>t</i> = 1에서 도착점에 있어요. 각 직선의 목표 속도 <i>x</i><sub>1</sub> − <i>x</i><sub>0</sub>는 처음부터 끝까지 일정해요.</p>
+  </article>
+  <article>
+    <h3>생성 궤적은 속도장을 따라가요</h3>
+    <p>모델은 현재 위치와 시각으로 속도 하나를 예측해요. 학습에서 구하려는 속도 <i>v</i><sub>t</sub>(<i>x</i>)는 시각 <i>t</i>에 위치 <i>x</i>를 지나는 학습용 직선의 목표 속도를 평균한 값이에요.</p>
+    <div class="math-formula"><math display="block" aria-label="위치 엑스와 시각 티에서의 속도는 엑스 티가 엑스일 때 도착점 빼기 출발점의 조건부 평균">
+      <msub><mi>𝒗</mi><mi>t</mi></msub><mo>(</mo><mi>𝒙</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><msub><mi>𝒙</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝒙</mi><mn>0</mn></msub><mo>∣</mo><msub><mi>𝒙</mi><mi>t</mi></msub><mo>=</mo><mi>𝒙</mi><mo>]</mo>
+    </math></div>
+    <p>위쪽 오른쪽은 이 첫 모델(1-Rectified Flow)의 생성 궤적이에요. <i>x̃</i><sub>t</sub>는 출발점만 주고 학습된 속도장 <i>v</i><sub>ϕ</sub>를 따라간 위치예요. ‘벡터장 표시’를 켜 보세요. 이동하면서 예측 방향이 달라지면 궤적이 휘어요.</p>
+  </article>
+  <article>
+    <h3>첫 모델로 rectified coupling을 만들어요</h3>
+    <p>‘Rectified pair 생성’을 누르면 새 출발점 <i>x̃</i><sub>0</sub>에서 첫 모델의 속도장을 수치 적분해 도착점 <i>x̃</i><sub>1</sub>을 구해요. 출발점과 이렇게 얻은 도착점의 결합분포가 rectified coupling이에요. 강의에서는 이 분포를 만드는 연산을 Rectify라고 해요.</p>
+    <div class="math-formula"><math display="block" aria-label="새 결합분포 파이 일은 초기 결합분포 파이 영에 Rectify를 적용한 결과">
+      <msup><mi>π</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><mi mathvariant="normal">Rectify</mi><mo>(</mo><msup><mi>π</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></msup><mo>)</mo>
+    </math></div>
+    <p>아래쪽 왼쪽에는 두 끝점을 새로 잇는 직선이 나타나요. ‘Reflow 학습’을 누르면 두 번째 모델(2-Rectified Flow)이 여기서 얻은 pair로 속도를 배워요. 아래쪽 오른쪽에는 두 번째 모델의 생성 궤적이 나타나요.</p>
+  </article>
+  <article>
+    <h3>곧게 가면 왜 적은 스텝으로 도착할까요?</h3>
+    <p>Euler <i>N</i>스텝은 전체 시간 1을 <i>h</i> = 1/<i>N</i>씩 나눠요. 한 스텝에서는 현재 위치에서 예측한 속도가 다음 시각까지 유지된다고 보고 이동해요.</p>
+    <div class="math-formula"><math display="block" aria-label="다음 위치는 현재 위치에 시간 간격 곱하기 모델의 현재 속도를 더해 근사">
+      <msub><mover accent="true"><mi>𝒙</mi><mo>~</mo></mover><mrow><mi>t</mi><mo>+</mo><mi>h</mi></mrow></msub><mo>≈</mo><msub><mover accent="true"><mi>𝒙</mi><mo>~</mo></mover><mi>t</mi></msub><mo>+</mo><mi>h</mi><msub><mi>𝒗</mi><mi>ϕ</mi></msub><mo>(</mo><msub><mover accent="true"><mi>𝒙</mi><mo>~</mo></mover><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo>)</mo>
+    </math></div>
+    <p>속도의 방향과 크기가 경로 전체에서 일정하면 첫 속도만으로 한 번에 도착해요. Euler 스텝을 1로 낮춰 두 모델이 각각 얼마나 자주 기준 도착점의 허용 반경 안에 들어오는지 비교해 보세요.</p>
+  </article>
+</div>
+<p class="math-source">강의자료 · <cite>Lecture 4 — Flow-Based Perspective</cite>, 슬라이드 69–74, 76</p>
+</details>
+<footer><span>Reflow Viz</span><a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noreferrer">Rectified Flow 논문 ↗</a></footer>
+</main>
+<dialog id="method" aria-labelledby="method-title">
+<div class="dialogtop"><h2 id="method-title">구현 디테일</h2><button class="close" id="close-method" aria-label="구현 디테일 닫기">×</button></div>
+
+<h3>Independent coupling으로 속도장 학습하기</h3>
+<p>첫 모델은 2차원 표준 정규분포에서 출발점 x₀을, 선택한 목표 분포에서 도착점 x₁을 독립적으로 뽑아요. 시각 t도 0과 1 사이에서 균일하게 뽑아요. 두 점을 잇는 직선 위의 위치 xₜ = (1−t)x₀ + tx₁에서 모델이 예측한 속도와 목표 속도 x₁−x₀ 사이의 제곱 오차를 줄이는 방식으로 학습해요.</p>
+
+<h3>Rectified pair 생성과 Reflow 학습</h3>
+<p><strong>Rectified pair 생성</strong>을 누르면 새 출발점 3,072개에서 첫 모델의 속도장을 4차 룽게–쿠타 방법(RK4)으로 24스텝씩 따라가요. 각 출발점과 그 도착점이 하나의 학습용 pair가 돼요. 아래쪽 왼쪽에는 같은 규칙을 평가용 출발점에 적용한 직선이 나타나요.</p>
+<p><strong>Reflow 학습</strong>을 누르면 저장한 3,072개의 pair 중에서 무작위로 표본을 뽑아 두 번째 모델을 학습해요. 두 행의 그림에는 학습과 별도로 뽑은 동일한 출발점 40개를 사용해요.</p>
+
+<h3>교차점 판정 기준</h3>
+<p>각 행의 <strong>학습용 직선</strong> 40개에서 가능한 모든 두 선분의 조합을 검사해요. 두 선분의 내부가 가로지르면, 각 선분에서 출발점부터 교차점까지 이동한 비율을 통과 시각으로 삼아요. 출발은 0, 도착은 1이에요.</p>
+<p>두 통과 시각의 <strong>차이가 0.05 이하</strong>일 때 해당 교차를 1회로 세요. 예를 들어 같은 지점을 0.42와 0.46에 지나면 차이가 0.04이므로 ×가 표시돼요. 끝점에서만 닿거나 평행하거나 겹치는 선분은 제외해요. ‘교차점 표시’는 ×의 표시 여부만 바꿔요.</p>
+
+<h3>생성 궤적과 벡터장 그리기</h3>
+<p>Euler 스텝을 N으로 설정하면 전체 시간 1을 N등분해요. 각 스텝에서 현재 위치와 시각의 속도를 예측하고, 그 속도에 1/N을 곱한 만큼 이동해요. 계산한 점들을 이어 생성 궤적을 그려요.</p>
+<p>시간 슬라이더의 점은 각 스텝 사이를 직선으로 보간한 위치예요. ‘벡터장 표시’를 켜면 선택한 시각에 각 모델을 격자점에서 다시 계산해요. 화살표는 예측한 속도 방향을 가리키고, 길이는 속력이 커질수록 늘어나되 격자 간격 안에서 제한해요.</p>
+
+<h3>도착률과 최소 스텝</h3>
+<p>평가용 출발점 128개마다 <strong>첫 모델을 Euler 1,024스텝</strong>으로 적분한 위치를 두 모델의 공통 기준 도착점으로 삼아요. 각 모델을 Euler 1~32스텝으로 각각 적분해 보고, 끝점과 기준 도착점 사이의 거리가 허용 반경 이하인 샘플의 비율을 도착률로 표시해요.</p>
+<p>최소 스텝은 목표 도착률을 처음 충족한 스텝 수예요. 기본 목표인 90%를 달성하려면 128개 중 적어도 116개가 반경 안에 들어와야 해요. 32스텝까지 목표에 이르지 못하면 ‘32 이내 미달’로 표시해요. Reflow 후의 거리에는 두 번째 모델이 첫 모델의 도착점을 얼마나 잘 재현하는지도 반영돼요.</p>
+
+<h3>두 모델의 학습 설정</h3>
+<dl class="method-settings">
+  <div><dt>신경망</dt><dd>위치 두 좌표와 시간 2t−1을 입력받아 tanh 은닉층 64개 유닛을 거쳐 속도 두 성분을 출력해요.</dd></div>
+  <div><dt>최적화</dt><dd>배치 크기 96으로 Adam 업데이트를 2,400회 수행해요. 기본 학습률은 0.003이고 마지막 600회에는 0.00195를 써요.</dd></div>
+  <div><dt>난수 시드</dt><dd>기본값은 42예요. 학습과 평가에 별도의 난수열을 사용해요. 분포나 시드를 바꾸면 independent coupling에서 pair를 새로 뽑아 실험을 시작해요.</dd></div>
+</dl>
+<a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noreferrer">Liu, Gong &amp; Liu · Flow Straight and Fast ↗</a>
+</dialog>
+<noscript>실험을 실행하려면 브라우저의 JavaScript를 켜 주세요.</noscript>
+<script id="engine-source">/*__ENGINE__*/</script>
+<script type="application/json" id="initial-config">/*__DEFAULT__*/</script>
+<script>/*__UI__*/</script>
+</body></html>
