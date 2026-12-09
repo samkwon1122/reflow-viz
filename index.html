@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6ef">
+<title>Reflow Viz</title>
+<style>:root{--paper:#f5f6f0;--surface:#fff;--ink:#182c25;--muted:#53695e;--line:#d9e0d6;--green:#21674d;--lime:#c6ef83;--dark:#132b23;--before:#f5ad77;--after:#a6e686;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);font:16px/1.5 var(--sans);color:var(--ink);word-break:keep-all}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button,a{color:inherit}button,select{cursor:pointer}button{border:0;background:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #387fe8;outline-offset:3px}a{text-decoration:none}button{font-weight:650}canvas{display:block}h1,h2,h3,p{margin:0}h2{font-size:1.29rem;letter-spacing:-.065em;line-height:1.35}h3{font-size:.9rem;letter-spacing:-.03em}.nav{background:white;border-bottom:1px solid var(--line)}.navinner,main{max-width:1510px;margin:auto;width:calc(100% - clamp(32px,7vw,120px))}.navinner{display:flex;height:67px;align-items:center;gap:46px}.brand{display:inline-flex;align-items:center;gap:10px;font-size:1.28rem;font-weight:780;letter-spacing:-.055em}nav{margin-left:auto;display:flex;align-items:stretch;gap:26px;height:100%;font-size:.91rem}nav>*{display:flex;align-items:center}.navactive{border-bottom:2px solid var(--green);font-weight:740}.plain{padding:0;color:var(--muted)}.widebtn:hover{background:#eef4e9}.hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:33px 0 25px}.hero h1{font-size:clamp(2rem,3.6vw,3.3rem);line-height:1.18;letter-spacing:-.085em;font-weight:790}.hero em{color:var(--green);font-style:normal}.status{display:inline-flex;align-items:center;gap:8px;color:#365144;font-size:.87rem;white-space:nowrap}.status[hidden]{display:none}.status b{font-weight:620}.status small{font:600 .81rem var(--mono)}
+.layout{display:grid;grid-template-columns:clamp(210px,19vw,266px) minmax(0,1fr);gap:18px;align-items:start}.work{display:grid;gap:18px;min-width:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 2px 5px #19362905;min-width:0}.settings{padding:21px 19px}.settings h2{margin-bottom:21px;font-size:1.12rem}.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.presets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;border:1px solid var(--line);border-radius:9px;line-height:1.25;font-size:.85rem;background:#fafbf8;color:#435b4c}.presets button:hover{border-color:#8cae93}.presets button[aria-pressed=true]{border-color:#4d825f;background:#edf5e5;box-shadow:inset 0 0 0 1px #4d825f;color:#20462e}.presets canvas{width:56px;height:27px}.rule{height:1px;background:var(--line);margin:19px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.textbtn{font-size:.77rem;padding:3px 0;border-bottom:1px solid #b7c9be;color:var(--green)}.editor{position:relative;width:100%;aspect-ratio:1 / 1;align-self:start;margin-top:10px;isolation:isolate;background:#f2f5ed;border:1px solid #dae3d6;border-radius:9px;overflow:hidden}.editor>canvas,.editor #handles{position:absolute;inset:0;width:100%;height:100%}.handle{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border:0;border-radius:50%;color:#234e3d;touch-action:none;cursor:grab;background:transparent;display:grid;place-items:center}.handle:after{content:"";position:absolute;border-radius:50%;background:#c6ee83;border:1.5px solid #235c3e;width:13px;height:13px;box-shadow:0 0 0 3px #ffffffb0}.handle:before{content:"+";position:absolute;z-index:1;font:700 12px var(--mono)}.handle:active{cursor:grabbing}.help{font-size:.8rem;color:var(--muted);line-height:1.65;letter-spacing:-.024em}.help{margin-top:8px}.seed-num{font:650 .87rem var(--mono);background:#eff2eb;padding:2px 9px;border-radius:5px}.widebtn{width:100%;border:1px solid var(--line);background:#f8faf6;padding:8px;border-radius:8px;font-size:.88rem;margin-top:10px}.runnote:empty{display:none}.sectiontop{margin-bottom:17px}.hero p,.sectiontop p{margin-top:8px;color:var(--muted);letter-spacing:-.035em}.hero p{font-size:.98rem}.sectiontop p{margin-top:4px;font-size:.87rem}.comparison,.arrivals{padding:21px 22px 16px}.plotgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.plotCard{color:#f4f9f3;background:var(--dark);border-radius:12px;overflow:hidden;min-width:0;position:relative}.plothead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:13px 14px 6px;z-index:1}.modelname{display:inline-flex;align-items:center;gap:8px;font-size:1rem;font-weight:720;letter-spacing:-.025em}.modelname i,.readouts i{width:9px;height:9px;display:inline-block;border-radius:2px;flex:none}.before .modelname i{background:var(--before)}.after .modelname i{background:var(--after)}.modelcode{color:#a9bdaf;font:500 .69rem var(--mono);letter-spacing:-.035em}.plot{position:absolute;inset:0;width:100%;height:100%}.timeline,.stepbar{display:flex;align-items:center;gap:12px}.timeline{margin:14px 0 12px}.timeline label,.stepbar label{font-size:.86rem;font-weight:650;white-space:nowrap}.timeline output,.stepbar output{font:600 .83rem var(--mono);white-space:nowrap}.play{background:#e6efdf;border:1px solid #ccd8c6;color:#244c39;border-radius:50%;width:30px;height:30px;flex:none;display:grid;place-items:center;font-size:.68rem}.timeline input,.stepbar input{flex:1;min-width:40px}input[type=range]{accent-color:#397854;height:18px;cursor:pointer;min-width:0}input[type=checkbox]{accent-color:#397854}.comparefoot,.plotfilters,.legend,.legend span,.check{display:flex;align-items:center}.comparefoot{justify-content:space-between;gap:10px;flex-wrap:wrap}.legend,.plotfilters{gap:12px;font-size:.78rem;color:#4b6255}.legend span,.check{gap:5px;white-space:nowrap}.legend i{display:block}.origin{width:9px;height:9px;border:1.5px solid #344f41;border-radius:50%}.sample{width:5px;height:5px;background:#71877d;border-radius:50%}.legend .hit{font:700 1rem/1 var(--mono);color:#826c44}.check input{margin:0 2px 0 0}.thresholds{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:12px 15px;background:#f4f6f0;border-radius:9px}.thresholds>div{display:flex;align-items:center;gap:11px}.thresholds label{display:flex;gap:6px;align-items:baseline;font-size:.84rem;font-weight:650;white-space:nowrap}.thresholds label output{font:700 .86rem var(--mono);color:var(--green)}.thresholds input{width:100%}.arrbody{display:grid;grid-template-columns:minmax(0,1fr) 136px;align-items:center;gap:16px;margin-top:15px}.chartframe{min-width:0}.chartframe canvas{width:100%;height:175px}.readouts{display:grid;gap:9px}.readouts>div{background:#f4f6f0;border-radius:8px;padding:11px}.readouts span{display:flex;align-items:center;gap:6px;color:#465a4d;font-size:.81rem;font-weight:680}.read-before i{background:#ae693d}.read-after i{background:#407b48}.readouts output{display:block;font-size:1.12rem;font-weight:760;letter-spacing:-.05em;margin-top:2px}.stepbar{margin:10px 0 3px}.stepresults{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:.82rem;font-weight:650;padding:3px 0 8px}#rate-0{color:#9d552b}.stepresults span:last-child{color:#277046}footer{margin:24px 0 18px;display:flex;align-items:center;justify-content:space-between;color:#52645a;font-size:.78rem}footer span{font-weight:700}footer a,dialog>a{text-decoration:underline;text-underline-offset:3px}dialog{border:1px solid var(--line);border-radius:15px;max-width:min(600px,92vw);max-height:85vh;color:var(--ink);padding:24px}dialog::backdrop{background:#10251eb0}.dialogtop{display:flex;align-items:center;justify-content:space-between}.close{font-size:1.4rem;background:#edf3e8;border-radius:50%;width:32px;height:32px;line-height:1}.dialogtop~h3{margin:18px 0 5px;font-size:1rem}dialog p{font-size:.91rem;color:#485c50}dialog>a{display:inline-block;font-size:.84rem;margin-top:16px;color:var(--green)}
+@media(max-width:1050px){.navinner,main{width:calc(100% - 40px)}.layout{grid-template-columns:205px minmax(0,1fr);gap:13px}.settings{padding:18px 13px}.comparison,.arrivals{padding:17px 15px 13px}.modelcode{display:none}.thresholds>div{flex-wrap:wrap;gap:1px}.arrbody{grid-template-columns:minmax(0,1fr) 110px}}
+@media(max-width:790px){.layout{grid-template-columns:1fr}.settings{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px}.settings h2,.settings>.rule{display:none}.settings>h3{grid-column:1;grid-row:1}.settings>.row:nth-of-type(3){grid-column:2;grid-row:1}.presets{grid-column:1;grid-row:2;margin:0;grid-template-columns:repeat(4,1fr)}.presets button{min-width:0;font-size:.74rem;min-height:55px}.presets canvas{width:45px}.editor{grid-column:2;grid-row:2/5;margin:0;max-width:220px;justify-self:center}.settings>.row:has(#seed-code){grid-column:1;grid-row:3}.widebtn{grid-column:1;grid-row:4;margin:0}.runnote{grid-column:1/-1}.navinner{gap:26px}.hero{padding:24px 0 18px}.modelcode{display:block}}
+@media(max-width:580px){.navinner,main{width:calc(100% - 24px)}.navinner{gap:16px;height:57px}.brand{font-size:1.03rem;gap:5px}.navactive{display:none}nav{font-size:.78rem}.hero{display:block}.hero h1{font-size:2.04rem}.status{margin-top:7px;font-size:.75rem}.settings{grid-template-columns:1fr 1fr;gap:5px 11px}.presets{grid-template-columns:1fr 1fr;grid-row:2/5}.presets button{min-height:50px;flex-direction:column}.presets canvas{height:19px}.settings>.row:has(#seed-code){grid-column:1;grid-row:5}.widebtn{grid-column:2;grid-row:5}.comparison,.arrivals{padding:14px 10px 12px}.hero p{font-size:.86rem}.plotgrid{gap:6px}.plothead{padding:9px 7px 2px}.modelname{font-size:.82rem;gap:5px}.modelcode{display:none}.comparefoot{align-items:flex-start}.legend,.plotfilters{gap:8px}.arrbody{grid-template-columns:1fr}.readouts{grid-template-columns:1fr 1fr}.readouts>div{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:4px}.arrbody{gap:1px}.thresholds{gap:14px;padding:8px}.timeline,.stepbar{gap:7px}.plothead i{width:7px;height:7px}.hero em{white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:0s!important}}
+.readouts h3{color:var(--muted);font-size:.8rem;font-weight:650}
+@media(max-width:580px){.readouts h3{grid-column:1/-1}}
+
+.plot-pair{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1px;background:#395047;border-top:1px solid #395047}
+.plot-pair figure{margin:0;min-width:0;background:var(--dark)}
+.plot-pair figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:7px 12px;color:#f4f9f3;font-size:.9rem;font-weight:650}
+.plot-pair figcaption span{color:#bccdc1;font-size:.8rem;font-weight:500}
+.plot-pair strong{color:var(--before);font-family:var(--mono)}
+.after .plot-pair strong{color:var(--after)}
+.plot-stage{position:relative;width:100%;aspect-ratio:1 / 1}
+@media(max-width:580px){.plot-pair figcaption{padding:6px;font-size:.82rem}.plot-pair figcaption span{font-size:.75rem}}
+.reflow-prompt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;background:#132b23ed;color:#e5eee2}.reflow-prompt[hidden]{display:none}.reflow-prompt button{border:1px solid #c6ef83;border-radius:8px;background:var(--lime);color:#203a27;padding:8px 17px;font-size:.94rem}.reflow-prompt button:disabled{background:#354a3c;border-color:#4c6356;color:#c3d2c2;cursor:default}.plot-stepbar{padding:10px 0 4px;margin-top:5px}.plot-stepbar output{min-width:2ch;text-align:right}
+@media(max-width:580px){.reflow-prompt{gap:7px;padding:6px}.reflow-prompt button{font-size:.82rem;padding:6px 10px}}
+
+#method{width:min(600px,92vw);line-height:1.6}
+#method p+p{margin-top:.45rem}
+.method-settings{margin:0 0 .25rem;color:#485c50;font-size:.91rem}
+.method-settings>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.method-settings dt{font-weight:650;color:var(--ink)}.method-settings dd{margin:0}
+
+.math-background{--math-padding:22px;margin-top:18px;scroll-margin-top:16px}
+.math-background>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:var(--math-padding);border-radius:inherit;cursor:pointer;list-style:none}
+.math-background>summary::-webkit-details-marker{display:none}
+.math-background>summary::after{content:"";width:9px;height:9px;margin-right:3px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.math-background[open]>summary::after{transform:rotate(225deg)}
+.math-background>summary:focus-visible{outline:3px solid #387fe8;outline-offset:-4px}
+.math-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px;margin:0 var(--math-padding)}
+.math-grid article{min-width:0;border-top:1px solid var(--line);padding-top:15px}
+.math-grid h3{font-size:1rem;line-height:1.45}
+.math-grid p{margin-top:8px;color:#435a4d;font-size:.93rem;line-height:1.7}
+.math-grid p i{font-family:"STIX Two Text",Georgia,serif}
+.math-formula{display:grid;align-items:center;min-height:3.6rem;margin:11px 0;padding:8px 10px;border-radius:8px;background:#eef4e9;color:#214e38;overflow-x:auto}
+.math-formula math{font-family:"STIX Two Math","Cambria Math",math;font-size:1.15rem}
+.math-source{margin:18px var(--math-padding) var(--math-padding);color:var(--muted);font-size:.8rem}.math-source cite{font-style:normal}
+@media(max-width:790px){.math-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:580px){.math-background{--math-padding:14px}.math-formula math{font-size:1.05rem}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="navinner">
+<a class="brand" href="#top" aria-label="Reflow Viz 첫 화면">Reflow Viz</a>
+<nav><a href="#experiment" class="navactive">실험실</a><button id="show-method" class="plain" aria-haspopup="dialog" aria-controls="method">구현 디테일</button></nav>
+</div></header>
+<main id="top">
+<section class="hero">
+<div><h1>궤적은 얼마나 <em>곧아질까?</em></h1>
+<p>같은 출발점에서 Reflow 전후의 생성 궤적과 도착에 필요한 스텝 수를 비교해 보세요.</p></div>
+<div class="status" id="training-progress" role="status" hidden><b id="run-status"></b><small id="status-percent"></small></div>
+</section>
+<div class="layout" id="experiment">
+<aside class="settings panel">
+<h2>실험 설정</h2>
+<h3>목표 분포</h3>
+<div class="presets" role="group" aria-label="목표 분포 선택">
+<button data-preset="peaks" aria-pressed="true"><canvas aria-hidden="true"></canvas><span>두 봉우리</span></button>
+<button data-preset="moons" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Two Moons</span></button>
+<button data-preset="ring" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>원형 고리</span></button>
+<button data-preset="spiral" aria-pressed="false"><canvas aria-hidden="true"></canvas><span>Spiral</span></button>
+</div>
+<div class="rule"></div><div class="row"><h3>분포 편집</h3><button id="reset-center" class="textbtn">위치 초기화</button></div>
+<div class="editor" id="editor"><canvas id="editor-canvas" aria-hidden="true"></canvas><div id="handles"></div></div>
+<div class="rule"></div>
+<div class="row"><h3>랜덤 시드</h3><output id="seed-code" class="seed-num">42</output></div>
+<button id="new-seed" class="widebtn"><span aria-hidden="true">⤨</span> 새 시드로 실험</button>
+<p id="run-note" class="help runnote" aria-live="polite"></p>
+</aside>
+<div class="work">
+<section class="panel comparison" aria-labelledby="compare-heading">
+<div class="sectiontop"><h2 id="compare-heading">궤적 비교</h2><p>표준 가우시안에서 뽑은 같은 출발점 40개로 비교해요.</p></div>
+<div class="plotgrid">
+  <article class="plotCard before" aria-labelledby="random-pair-title">
+    <div class="plothead"><h3 class="modelname" id="random-pair-title"><i></i>Independent coupling</h3><span class="modelcode">1-Rectified Flow</span></div>
+    <div class="plot-pair">
+      <figure><figcaption>학습용 직선 <span>교차점 <strong id="lines-0">–</strong></span></figcaption>
+        <div class="plot-stage"><canvas id="lines-before" class="plot" aria-label="Independent coupling의 학습용 직선"></canvas></div></figure>
+      <figure><figcaption>생성 궤적</figcaption>
+        <div class="plot-stage">
+          <canvas id="paths-before" class="plot" aria-label="Independent coupling으로 학습한 첫 모델의 생성 궤적"></canvas>
+          <div id="first-pending" class="reflow-prompt">
+            <button type="button" id="train-first">첫 모델 학습</button>
+          </div>
+        </div></figure>
+    </div>
+  </article>
+  <article class="plotCard after" aria-labelledby="reflow-pair-title">
+    <div class="plothead"><h3 class="modelname" id="reflow-pair-title"><i></i>Rectified coupling</h3><span class="modelcode">2-Rectified Flow</span></div>
+    <div class="plot-pair">
+      <figure><figcaption>학습용 직선 <span>교차점 <strong id="lines-1">–</strong></span></figcaption>
+        <div class="plot-stage">
+          <canvas id="lines-after" class="plot" aria-label="Rectified coupling의 학습용 직선"></canvas>
+          <div id="pairs-pending" class="reflow-prompt">
+            <button type="button" id="make-pairs" title="첫 모델 학습 후 사용" disabled>Rectified pair 생성</button>
+          </div>
+        </div></figure>
+      <figure><figcaption>생성 궤적</figcaption>
+        <div class="plot-stage">
+          <canvas id="paths-after" class="plot" aria-label="Rectified coupling으로 학습한 두 번째 모델의 생성 궤적"></canvas>
+          <div id="reflow-pending" class="reflow-prompt">
+            <button type="button" id="train-reflow" title="Rectified pair 생성 후 사용" disabled>Reflow 학습</button>
+          </div>
+        </div></figure>
+    </div>
+  </article>
+</div>
+<div class="stepbar plot-stepbar"><label for="plot-steps">Euler 스텝</label><input type="range" id="plot-steps" min="1" max="32" step="1" value="4"><output for="plot-steps" id="plot-steps-val">4</output></div>
+<div class="timeline"><button id="play" class="play" aria-label="궤적 재생"><span aria-hidden="true">▶</span></button><label for="time">생성 시간</label><input type="range" id="time" min="0" max="100" value="100"><output id="time-val">t = 1.00</output></div>
+<div class="comparefoot"><div class="legend"><span><i class="origin"></i>출발점</span><span><i class="sample"></i>목표 표본</span><span><i class="hit">×</i>교차점</span></div>
+<div class="plotfilters"><label class="check"><input type="checkbox" id="marks" checked>교차점 표시</label><label class="check" title="현재 생성 시간에서 각 모델이 예측한 속도"><input type="checkbox" id="show-field" aria-controls="paths-before paths-after" disabled>벡터장 표시</label></div></div>
+</section>
+<section class="panel arrivals" aria-labelledby="arrival-heading">
+<div class="sectiontop"><h2 id="arrival-heading">몇 스텝이면 도착할까?</h2><p>기준 도착점의 허용 반경 안에 들어온 평가 샘플 128개의 비율이에요.</p></div>
+<div class="thresholds"><div><label for="radius">허용 반경 <output id="radius-val">0.30</output></label><input type="range" id="radius" min="0.05" max="1" step="0.05" value="0.30"></div><div><label for="goal">목표 도착률 <output id="goal-val">90%</output></label><input type="range" id="goal" min="50" max="100" step="1" value="90"></div></div>
+<div class="arrbody"><div class="chartframe"><canvas id="success-chart" aria-label="Euler 스텝에 따른 두 모델의 도착률"></canvas></div><div class="readouts"><h3>최소 스텝</h3><div class="read-before"><span><i></i>Reflow 전</span><output id="minimum-0">–</output></div><div class="read-after"><span><i></i>Reflow 후</span><output id="minimum-1">–</output></div></div></div>
+<div class="stepresults" aria-live="polite"><strong id="rate-heading">4스텝 도착률</strong><span id="rate-0"></span><span id="rate-1"></span></div>
+</section>
+</div></div>
+<details id="math-background" class="panel math-background">
+<summary><h2 id="math-heading">수학적 배경</h2></summary>
+<div class="math-grid">
+  <article>
+    <h3>학습용 직선은 두 끝점으로 정해요</h3>
+    <p>위쪽 행에서는 출발 분포 <i>p</i><sub>src</sub>에서 노이즈를, 목표 분포 <i>p</i><sub>tgt</sub>에서 데이터를 독립적으로 뽑아요. 두 끝점의 결합분포를 <strong>independent coupling</strong>이라고 하고, π<sup>(0)</sup> = <i>p</i><sub>src</sub> ⊗ <i>p</i><sub>tgt</sub>로 써요. 이 분포에서 뽑은 표본 (<i>x</i><sub>0</sub>, <i>x</i><sub>1</sub>) 하나가 <strong>pair</strong>예요.</p>
+    <div class="math-formula"><math display="block" aria-label="엑스 티는 일 마이너스 티 곱하기 출발점 더하기 티 곱하기 도착점">
+      <msub><mi>𝒙</mi><mi>t</mi></msub><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo><msub><mi>𝒙</mi><mn>0</mn></msub><mo>+</mo><mi>t</mi><msub><mi>𝒙</mi><mn>1</mn></msub>
+    </math></div>
+    <p>왼쪽 칸의 점은 <i>t</i> = 0에서 출발점, <i>t</i> = ½에서 중점, <i>t</i> = 1에서 도착점에 있어요. 각 직선의 목표 속도 <i>x</i><sub>1</sub> − <i>x</i><sub>0</sub>는 처음부터 끝까지 일정해요.</p>
+  </article>
+  <article>
+    <h3>생성 궤적은 속도장을 따라가요</h3>
+    <p>모델은 현재 위치와 시각으로 속도 하나를 예측해요. 학습에서 구하려는 속도 <i>v</i><sub>t</sub>(<i>x</i>)는 시각 <i>t</i>에 위치 <i>x</i>를 지나는 학습용 직선의 목표 속도를 평균한 값이에요.</p>
+    <div class="math-formula"><math display="block" aria-label="위치 엑스와 시각 티에서의 속도는 엑스 티가 엑스일 때 도착점 빼기 출발점의 조건부 평균">
+      <msub><mi>𝒗</mi><mi>t</mi></msub><mo>(</mo><mi>𝒙</mi><mo>)</mo><mo>=</mo><mi>𝔼</mi><mo>[</mo><msub><mi>𝒙</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝒙</mi><mn>0</mn></msub><mo>∣</mo><msub><mi>𝒙</mi><mi>t</mi></msub><mo>=</mo><mi>𝒙</mi><mo>]</mo>
+    </math></div>
+    <p>위쪽 오른쪽은 이 첫 모델(1-Rectified Flow)의 생성 궤적이에요. <i>x̃</i><sub>t</sub>는 출발점만 주고 학습된 속도장 <i>v</i><sub>ϕ</sub>를 따라간 위치예요. ‘벡터장 표시’를 켜 보세요. 이동하면서 예측 방향이 달라지면 궤적이 휘어요.</p>
+  </article>
+  <article>
+    <h3>첫 모델로 rectified coupling을 만들어요</h3>
+    <p>‘Rectified pair 생성’을 누르면 새 출발점 <i>x̃</i><sub>0</sub>에서 첫 모델의 속도장을 수치 적분해 도착점 <i>x̃</i><sub>1</sub>을 구해요. 출발점과 이렇게 얻은 도착점의 결합분포가 rectified coupling이에요. 강의에서는 이 분포를 만드는 연산을 Rectify라고 해요.</p>
+    <div class="math-formula"><math display="block" aria-label="새 결합분포 파이 일은 초기 결합분포 파이 영에 Rectify를 적용한 결과">
+      <msup><mi>π</mi><mrow><mo>(</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>=</mo><mi mathvariant="normal">Rectify</mi><mo>(</mo><msup><mi>π</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow></msup><mo>)</mo>
+    </math></div>
+    <p>아래쪽 왼쪽에는 두 끝점을 새로 잇는 직선이 나타나요. ‘Reflow 학습’을 누르면 두 번째 모델(2-Rectified Flow)이 여기서 얻은 pair로 속도를 배워요. 아래쪽 오른쪽에는 두 번째 모델의 생성 궤적이 나타나요.</p>
+  </article>
+  <article>
+    <h3>곧게 가면 왜 적은 스텝으로 도착할까요?</h3>
+    <p>Euler <i>N</i>스텝은 전체 시간 1을 <i>h</i> = 1/<i>N</i>씩 나눠요. 한 스텝에서는 현재 위치에서 예측한 속도가 다음 시각까지 유지된다고 보고 이동해요.</p>
+    <div class="math-formula"><math display="block" aria-label="다음 위치는 현재 위치에 시간 간격 곱하기 모델의 현재 속도를 더해 근사">
+      <msub><mover accent="true"><mi>𝒙</mi><mo>~</mo></mover><mrow><mi>t</mi><mo>+</mo><mi>h</mi></mrow></msub><mo>≈</mo><msub><mover accent="true"><mi>𝒙</mi><mo>~</mo></mover><mi>t</mi></msub><mo>+</mo><mi>h</mi><msub><mi>𝒗</mi><mi>ϕ</mi></msub><mo>(</mo><msub><mover accent="true"><mi>𝒙</mi><mo>~</mo></mover><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo>)</mo>
+    </math></div>
+    <p>속도의 방향과 크기가 경로 전체에서 일정하면 첫 속도만으로 한 번에 도착해요. Euler 스텝을 1로 낮춰 두 모델이 각각 얼마나 자주 기준 도착점의 허용 반경 안에 들어오는지 비교해 보세요.</p>
+  </article>
+</div>
+<p class="math-source">강의자료 · <cite>Lecture 4 — Flow-Based Perspective</cite>, 슬라이드 69–74, 76</p>
+</details>
+<footer><span>Reflow Viz</span><a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noreferrer">Rectified Flow 논문 ↗</a></footer>
+</main>
+<dialog id="method" aria-labelledby="method-title">
+<div class="dialogtop"><h2 id="method-title">구현 디테일</h2><button class="close" id="close-method" aria-label="구현 디테일 닫기">×</button></div>
+
+<h3>Independent coupling으로 속도장 학습하기</h3>
+<p>첫 모델은 2차원 표준 정규분포에서 출발점 x₀을, 선택한 목표 분포에서 도착점 x₁을 독립적으로 뽑아요. 시각 t도 0과 1 사이에서 균일하게 뽑아요. 두 점을 잇는 직선 위의 위치 xₜ = (1−t)x₀ + tx₁에서 모델이 예측한 속도와 목표 속도 x₁−x₀ 사이의 제곱 오차를 줄이는 방식으로 학습해요.</p>
+
+<h3>Rectified pair 생성과 Reflow 학습</h3>
+<p><strong>Rectified pair 생성</strong>을 누르면 새 출발점 3,072개에서 첫 모델의 속도장을 4차 룽게–쿠타 방법(RK4)으로 24스텝씩 따라가요. 각 출발점과 그 도착점이 하나의 학습용 pair가 돼요. 아래쪽 왼쪽에는 같은 규칙을 평가용 출발점에 적용한 직선이 나타나요.</p>
+<p><strong>Reflow 학습</strong>을 누르면 저장한 3,072개의 pair 중에서 무작위로 표본을 뽑아 두 번째 모델을 학습해요. 두 행의 그림에는 학습과 별도로 뽑은 동일한 출발점 40개를 사용해요.</p>
+
+<h3>교차점 판정 기준</h3>
+<p>각 행의 <strong>학습용 직선</strong> 40개에서 가능한 모든 두 선분의 조합을 검사해요. 두 선분의 내부가 가로지르면, 각 선분에서 출발점부터 교차점까지 이동한 비율을 통과 시각으로 삼아요. 출발은 0, 도착은 1이에요.</p>
+<p>두 통과 시각의 <strong>차이가 0.05 이하</strong>일 때 해당 교차를 1회로 세요. 예를 들어 같은 지점을 0.42와 0.46에 지나면 차이가 0.04이므로 ×가 표시돼요. 끝점에서만 닿거나 평행하거나 겹치는 선분은 제외해요. ‘교차점 표시’는 ×의 표시 여부만 바꿔요.</p>
+
+<h3>생성 궤적과 벡터장 그리기</h3>
+<p>Euler 스텝을 N으로 설정하면 전체 시간 1을 N등분해요. 각 스텝에서 현재 위치와 시각의 속도를 예측하고, 그 속도에 1/N을 곱한 만큼 이동해요. 계산한 점들을 이어 생성 궤적을 그려요.</p>
+<p>시간 슬라이더의 점은 각 스텝 사이를 직선으로 보간한 위치예요. ‘벡터장 표시’를 켜면 선택한 시각에 각 모델을 격자점에서 다시 계산해요. 화살표는 예측한 속도 방향을 가리키고, 길이는 속력이 커질수록 늘어나되 격자 간격 안에서 제한해요.</p>
+
+<h3>도착률과 최소 스텝</h3>
+<p>평가용 출발점 128개마다 <strong>첫 모델을 Euler 1,024스텝</strong>으로 적분한 위치를 두 모델의 공통 기준 도착점으로 삼아요. 각 모델을 Euler 1~32스텝으로 각각 적분해 보고, 끝점과 기준 도착점 사이의 거리가 허용 반경 이하인 샘플의 비율을 도착률로 표시해요.</p>
+<p>최소 스텝은 목표 도착률을 처음 충족한 스텝 수예요. 기본 목표인 90%를 달성하려면 128개 중 적어도 116개가 반경 안에 들어와야 해요. 32스텝까지 목표에 이르지 못하면 ‘32 이내 미달’로 표시해요. Reflow 후의 거리에는 두 번째 모델이 첫 모델의 도착점을 얼마나 잘 재현하는지도 반영돼요.</p>
+
+<h3>두 모델의 학습 설정</h3>
+<dl class="method-settings">
+  <div><dt>신경망</dt><dd>위치 두 좌표와 시간 2t−1을 입력받아 tanh 은닉층 64개 유닛을 거쳐 속도 두 성분을 출력해요.</dd></div>
+  <div><dt>최적화</dt><dd>배치 크기 96으로 Adam 업데이트를 2,400회 수행해요. 기본 학습률은 0.003이고 마지막 600회에는 0.00195를 써요.</dd></div>
+  <div><dt>난수 시드</dt><dd>기본값은 42예요. 학습과 평가에 별도의 난수열을 사용해요. 분포나 시드를 바꾸면 independent coupling에서 pair를 새로 뽑아 실험을 시작해요.</dd></div>
+</dl>
+<a href="https://arxiv.org/abs/2209.03003" target="_blank" rel="noreferrer">Liu, Gong &amp; Liu · Flow Straight and Fast ↗</a>
+</dialog>
+<noscript>실험을 실행하려면 브라우저의 JavaScript를 켜 주세요.</noscript>
+<script id="engine-source">// Coordinates and time are dimensionless. Every experiment uses independent RNG streams.
+const ReflowEngine = (() => {
+  const visible = 40, evaluation = 128, maxSteps = 32;
+  const presets = {
+    peaks: [[-1.65,1.0],[1.65,-1.0]], moons: [[-0.80,-0.42],[0.80,0.42]],
+    ring: [[0,0]], spiral: [[0,0]]
+  };
+  const pause = () => new Promise(resolve => setTimeout(resolve,0));
+  function rng(seed) {
+    let state = seed >>> 0;
+    function next() {
+      state = (Math.imul(1664525,state) + 1013904223) >>> 0;
+      return (state+.5)/4294967296;
+    }
+    let spare;
+    function normal() {
+      if (spare !== undefined) { const value=spare; spare=undefined; return value; }
+      const r=Math.sqrt(-2*Math.log(next())), a=2*Math.PI*next();
+      spare=r*Math.sin(a); return r*Math.cos(a);
+    }
+    return {next,normal};
+  }
+  function target(config,r) {
+    const k=Math.floor(r.next()*config.centers.length), [cx,cy]=config.centers[k];
+    if(config.preset==='moons') {
+      const a=Math.PI*r.next(), sign=k===0?1:-1;
+      return [cx+1.55*Math.cos(a)+.13*r.normal(),cy+sign*1.55*Math.sin(a)+.13*r.normal()];
+    }
+    if(config.preset==='spiral') {
+      const u=r.next(), angle=2.5*Math.PI*u-.65*Math.PI, radius=.18+2.15*u;
+      return [cx+radius*Math.cos(angle)+.10*r.normal(),cy+radius*Math.sin(angle)+.10*r.normal()];
+    }
+    if(config.preset==='ring') {
+      const a=2*Math.PI*r.next(), radius=1.95+.16*r.normal();
+      return [cx+radius*Math.cos(a),cy+radius*Math.sin(a)];
+    }
+    return [cx+.38*r.normal(),cy+.38*r.normal()];
+  }
+  function model(r, savedWeights) {
+    // One tanh hidden layer, continuous time as the third input.
+    const width=64, weights=new Float64Array(savedWeights || (6*width+2));
+    if (!savedWeights) {
+      for(let k=0;k<6*width;k++) weights[k]=r.normal()*(k<4*width?.79:.11);
+    }
+    return {width,weights,hidden:new Float64Array(width),output:[0,0]};
+  }
+  function field(net,x,y,t) {
+    const {width,weights:w,hidden:h,output}=net;
+    let u=w[6*width],v=w[6*width+1];
+    for(let i=0;i<width;i++) {
+      const j=4*i,k=4*width+2*i;
+      const act=Math.tanh(w[j]*x+w[j+1]*y+w[j+2]*(2*t-1)+w[j+3]);
+      h[i]=act; u+=act*w[k]; v+=act*w[k+1];
+    }
+    output[0]=u;output[1]=v;return output;
+  }
+  async function train(net,config,r,pairs,notify) {
+    const {width,weights:w,hidden:h}=net, batch=96, count=2400;
+    const grad=new Float64Array(w.length), m=new Float64Array(w.length),v=new Float64Array(w.length);
+    for(let step=1;step<=count;step++) {
+      grad.fill(0);
+      for(let s=0;s<batch;s++) {
+        let x0,y0,x1,y1;
+        if(pairs) {
+          [x0,y0,x1,y1]=pairs[Math.floor(r.next()*pairs.length)];
+        } else {
+          x0=r.normal();y0=r.normal();[x1,y1]=target(config,r);
+        }
+        const t=r.next(),x=x0+t*(x1-x0),y=y0+t*(y1-y0);
+        const [u,vv]=field(net,x,y,t);
+        const dx=(u-(x1-x0))/batch,dy=(vv-(y1-y0))/batch;
+        for(let i=0;i<width;i++) {
+          const j=4*i,k=4*width+2*i,act=h[i];
+          const dh=(dx*w[k]+dy*w[k+1])*(1-act*act);
+          grad[j]+=dh*x;grad[j+1]+=dh*y;grad[j+2]+=dh*(2*t-1);grad[j+3]+=dh;
+          grad[k]+=dx*act;grad[k+1]+=dy*act;
+        }
+        grad[6*width]+=dx;grad[6*width+1]+=dy;
+      }
+      const lr=.003*(step>1800?.65:1)*Math.sqrt(1-.999**step)/(1-.9**step);
+      for(let i=0;i<w.length;i++) {
+        m[i]=.9*m[i]+.1*grad[i];v[i]=.999*v[i]+.001*grad[i]*grad[i];
+        w[i]-=lr*m[i]/(Math.sqrt(v[i])+1e-8);
+      }
+      if(step%200===0){notify(step/count);await pause();}
+    }
+  }
+  function integrate(net,start,n,method,record=false) {
+    let [x,y]=start; const path=record?[[x,y]]:null,dt=1/n;
+    for(let i=0;i<n;i++){
+      const t=i*dt,[u,v]=field(net,x,y,t);
+      if(method==='rk4'){
+        const [u2,v2]=field(net,x+dt*u/2,y+dt*v/2,t+dt/2);
+        const [u3,v3]=field(net,x+dt*u2/2,y+dt*v2/2,t+dt/2);
+        const [u4,v4]=field(net,x+dt*u3,y+dt*v3,t+dt);
+        x+=dt*(u+2*u2+2*u3+u4)/6;y+=dt*(v+2*v2+2*v3+v4)/6;
+      }else{x+=dt*u;y+=dt*v;}
+      if(path)path.push([x,y]);
+    }
+    return path||[x,y];
+  }
+  function intersections(paths) {
+    // Keep spatial crossings of training lines whose normalized passage times are close.
+    const hits=[],eps=1e-9, timeWindow=.05;
+    const segments=paths.map(path=>path.slice(1).map((b,j)=>{
+      const a=path[j];return {x:a[0],y:a[1],dx:b[0]-a[0],dy:b[1]-a[1],
+        left:Math.min(a[0],b[0]),right:Math.max(a[0],b[0]),low:Math.min(a[1],b[1]),high:Math.max(a[1],b[1])};
+    }));
+    for(let i=0;i<segments.length;i++) for(let j=i+1;j<segments.length;j++){
+      const aa=segments[i],bb=segments[j];
+      for(let k=0;k<aa.length;k++) for(let l=0;l<bb.length;l++){
+        const a=aa[k],b=bb[l];
+        if(a.right<b.left||b.right<a.left||a.high<b.low||b.high<a.low) continue;
+        const det=a.dx*b.dy-a.dy*b.dx;
+        if(Math.abs(det)<eps)continue;
+        const x=b.x-a.x,y=b.y-a.y;
+        const s=(x*b.dy-y*b.dx)/det,t=(x*a.dy-y*a.dx)/det;
+        // Half-open internal segments avoid counting an interior vertex twice.
+        if(s<0||s>=1||t<0||t>=1||(k===0&&s<eps)||(l===0&&t<eps))continue;
+        const timeA=(k+s)/aa.length,timeB=(l+t)/bb.length;
+        if(Math.abs(timeA-timeB)<=timeWindow+Number.EPSILON){
+          hits.push([a.x+s*a.dx,a.y+s*a.dy,timeA,timeB]);
+        }
+      }
+    }
+    return hits;
+  }
+  function stream(config,offset) {
+    return rng((Number(config.seed)+Math.imul(offset,2654435761))>>>0);
+  }
+  function makeProblem(config) {
+    const seeds=stream(config,6), backdrop=stream(config,8);
+    const starts=Array.from({length:evaluation},()=>[seeds.normal(),seeds.normal()]);
+    const cloud=Array.from({length:360},()=>target(config,backdrop));
+    const targets=stream(config,7);
+    const lines=starts.slice(0,visible).map(start=>[start,target(config,targets)]);
+    return {config, starts, cloud, visible, evaluation, maxSteps, layers:[{lines,lineCross:intersections(lines)}]};
+  }
+  async function evaluate(net,starts,refs,notify) {
+    const errors=[], extent=[-2.8,2.8,-2.55,2.55];
+    for(let n=1;n<=maxSteps;n++){
+      const row=starts.map((start,i)=>{
+        let end;
+        if(i<visible) {
+          const path=integrate(net,start,n,'euler',true);
+          for(const [x,y] of path) {
+            extent[0]=Math.min(extent[0],x);extent[1]=Math.max(extent[1],x);
+            extent[2]=Math.min(extent[2],y);extent[3]=Math.max(extent[3],y);
+          }
+          end=path[n];
+        } else {
+          end=integrate(net,start,n,'euler');
+        }
+        return Math.hypot(end[0]-refs[i][0],end[1]-refs[i][1]);
+      });
+      errors.push(row.sort((a,b)=>a-b));
+      if(n%4===0){notify(n/maxSteps);await pause();}
+    }
+    return {weights:Array.from(net.weights),errors,extent};
+  }
+  async function trainFirst({config,starts},progress=()=>{}) {
+    const first=model(stream(config,1));
+    await train(first,config,stream(config,3),null,f=>progress('첫 모델 학습',Math.round(75*f)));
+    // Use the same integrator for the shared reference and all coarse candidates.
+    const refs=[];
+    for (const start of starts) {
+      refs.push(integrate(first,start,1024,'euler'));
+      if (refs.length%16===0) {
+        progress('Euler 기준 도착점 계산',75+Math.round(10*refs.length/starts.length));
+        await pause();
+      }
+    }
+    const trained=await evaluate(first,starts,refs,f=>progress('첫 모델 도착률 측정',85+Math.round(15*f)));
+    return {refs,trained};
+  }
+  async function makeRectifiedPairs({config,starts,layers},progress=()=>{}) {
+    const first=model(null,layers[0].weights);
+    const source=stream(config,4),pairs=[];
+    for(let i=0;i<3072;i++){
+      const start=[source.normal(),source.normal()];
+      pairs.push([...start,...integrate(first,start,24,'rk4')]);
+      if(i%512===511){progress('Rectified pair 생성',Math.round(100*(i+1)/3072));await pause();}
+    }
+    // Display the same teacher pairing rule used to train, independently of the evaluation reference.
+    const lines=starts.slice(0,visible).map(start=>[start,integrate(first,start,24,'rk4')]);
+    return {pairs,lines,lineCross:intersections(lines)};
+  }
+  async function trainReflow({config,starts,refs,layers},progress=()=>{}) {
+    const second=model(stream(config,2));
+    await train(second,config,stream(config,5),layers[1].pairs,f=>progress('Reflow 학습',Math.round(80*f)));
+    return evaluate(second,starts,refs,f=>progress('Reflow 도착률 측정',80+Math.round(20*f)));
+  }
+  function eulerTrajectories(layer,n) {
+    const net=model(null,layer.weights);
+    const paths=layer.lines.map(([start])=>integrate(net,start,n,'euler',true));
+    return {paths};
+  }
+  function sampleVelocities(weights,points,t) {
+    const net=model(null,weights);
+    return points.map(([x,y])=>[...field(net,x,y,t)]);
+  }
+  return {presets,visible,evaluation,maxSteps,target,rng,makeProblem,trainFirst,makeRectifiedPairs,trainReflow,eulerTrajectories,sampleVelocities,intersections};
+})();
+</script>
+<script type="application/json" id="initial-config">{
+  "preset": "peaks",
+  "centers": [
+    [
+      -1.65,
+      1
+    ],
+    [
+      1.65,
+      -1
+    ]
+  ],
+  "seed": 42
+}
+</script>
+<script>'use strict';
+const el=id=>document.getElementById(id);
+const config=JSON.parse(el('initial-config').textContent);
+const copy=x=>JSON.parse(JSON.stringify(x));
+let data=ReflowEngine.makeProblem(copy(config)), phase=1, playing=false, animation=0;
+let job=0, worker=null, spatialBounds, sceneQueued=false, selected=null;
+let workerURL=null, running=null, eulerSteps=4, curvesForStep=[];
+const pathCache=new WeakMap();
+const colors=['#f5ad77','#a6e686'];
+function canvasInfo(canvas) {
+  const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
+  if(w<1||h<1)return null;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  }
+  const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function bounds(){
+  let left=-2.8,right=2.8,low=-2.55,high=2.55;
+  const track=([x,y])=>{left=Math.min(left,x);right=Math.max(right,x);low=Math.min(low,y);high=Math.max(high,y);};
+  data.cloud.forEach(track);
+  for(const layer of data.layers){
+    layer.lines.forEach(path=>path.forEach(track));
+    if(layer.extent){const [x0,x1,y0,y1]=layer.extent;track([x0,y0]);track([x1,y1]);}
+  }
+  spatialBounds={left:left-.15,right:right+.15,low:low-.15,high:high+.15};
+}
+function projection(w,h){
+  const b=spatialBounds,scale=Math.min((w-22)/(b.right-b.left),(h-18)/(b.high-b.low));
+  const centerX=(b.right+b.left)/2,centerY=(b.high+b.low)/2;
+  return {
+    x:v=>w/2+(v-centerX)*scale, y:v=>h/2-(v-centerY)*scale,
+    worldX:px=>centerX+(px-w/2)/scale, worldY:py=>centerY-(py-h/2)/scale
+  };
+}
+function drawLine(ctx,x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+function dot(ctx,x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function frame(){
+  if(sceneQueued)return;sceneQueued=true;
+  requestAnimationFrame(()=>{
+    sceneQueued=false;
+    for(const plot of plots)drawPlot(plot);
+  });
+}
+function at(path,t){
+  const pos=t*(path.length-1),index=Math.min(Math.floor(pos),path.length-2),k=pos-index;
+  return [path[index][0]*(1-k)+path[index+1][0]*k,path[index][1]*(1-k)+path[index+1][1]*k];
+}
+const plots=[
+  {canvas:el('lines-before'),model:0,view:'lines'},
+  {canvas:el('paths-before'),model:0,view:'paths'},
+  {canvas:el('lines-after'),model:1,view:'lines'},
+  {canvas:el('paths-after'),model:1,view:'paths'}
+];
+function drawVelocityField({ctx,w,h},p,weights,t){
+  const spacing=24;
+  if(w<spacing||h<spacing)return;
+  const columns=Math.min(24,Math.round(w/spacing));
+  const rows=Math.min(24,Math.round(h/spacing));
+  const cellWidth=w/columns,cellHeight=h/rows;
+  const maxLength=Math.min(14,cellWidth*.48,cellHeight*.48);
+  const points=[];
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<columns;col++){
+      points.push([p.worldX((col+.5)*cellWidth),p.worldY((row+.5)*cellHeight)]);
+    }
+  }
+  const velocities=ReflowEngine.sampleVelocities(weights,points,t);
+  ctx.save();
+  ctx.lineWidth=1.2;ctx.strokeStyle='#9ac5d3';ctx.globalAlpha=selected===null ? .60 : .35;
+  ctx.beginPath();
+  velocities.forEach(([vx,vy],i)=>{
+    const speed=Math.hypot(vx,vy);
+    const length=maxLength*Math.tanh(speed/2);
+    if(length<1)return;
+    const dx=vx/speed,dy=-vy/speed;
+    const x=p.x(points[i][0]),y=p.y(points[i][1]);
+    const tipX=x+dx*length,tipY=y+dy*length,head=Math.min(4,length*.40);
+    ctx.moveTo(x,y);ctx.lineTo(tipX,tipY);
+    ctx.moveTo(tipX-head*dx-head*.6*dy,tipY-head*dy+head*.6*dx);
+    ctx.lineTo(tipX,tipY);
+    ctx.lineTo(tipX-head*dx+head*.6*dy,tipY-head*dy-head*.6*dx);
+  });
+  ctx.stroke();ctx.restore();
+}
+function drawPlot({canvas,model:j,view}){
+  const info=canvasInfo(canvas);if(!info)return;
+  const {ctx,w,h}=info,p=projection(w,h),b=spatialBounds,layer=data.layers[j];
+  ctx.lineWidth=1;
+  for(let x=Math.ceil(b.left)-7;x<=b.right+7;x++){
+    ctx.strokeStyle=x===0?'#456153':'#2b4237';drawLine(ctx,p.x(x),0,p.x(x),h);
+  }
+  for(let y=Math.ceil(b.low)-4;y<=b.high+4;y++){
+    ctx.strokeStyle=y===0?'#456153':'#2b4237';drawLine(ctx,0,p.y(y),w,p.y(y));
+  }
+  if(view==='paths'&&layer?.weights&&el('show-field').checked){
+    drawVelocityField(info,p,layer.weights,phase);
+  }
+  for(const [x,y] of data.cloud)dot(ctx,p.x(x),p.y(y),1.3,'#9daea175');
+  const paths=view==='lines'?layer?.lines:curvesForStep[j]?.paths;
+  if(!paths)return;
+  function trace(index,highlight){
+    const path=paths[index],color=colors[j];ctx.strokeStyle=color;
+    ctx.globalAlpha=highlight?1:selected===null?.59:.25;ctx.lineWidth=highlight?2.8:1.05;
+    ctx.lineJoin='round';ctx.beginPath();
+    path.forEach(([x,y],k)=>{if(k===0)ctx.moveTo(p.x(x),p.y(y));else ctx.lineTo(p.x(x),p.y(y));});
+    ctx.stroke();ctx.globalAlpha=highlight?1:selected===null?.87:.37;
+    if(view==='paths'&&(eulerSteps<=8||highlight)){
+      for(let k=1;k<path.length-1;k++)dot(ctx,p.x(path[k][0]),p.y(path[k][1]),highlight?2.1:1.45,color);
+    }
+    const [x0,y0]=path[0];
+    ctx.lineWidth=highlight?1.6:.9;ctx.strokeStyle='#e3ead9';ctx.beginPath();ctx.arc(p.x(x0),p.y(y0),highlight?4:2.2,0,Math.PI*2);ctx.stroke();
+    const [cx,cy]=at(path,phase);dot(ctx,p.x(cx),p.y(cy),highlight?4.4:2.15,color);
+    ctx.globalAlpha=1;
+  }
+  paths.forEach((_,i)=>{if(i!==selected)trace(i,false);});
+  if(selected!==null)trace(selected,true);
+  if(view==='lines'&&el('marks').checked){
+    ctx.lineWidth=1;ctx.strokeStyle='#f6f1d5cc';ctx.beginPath();
+    for(const [worldX,worldY] of layer.lineCross){
+      const x=p.x(worldX),y=p.y(worldY);
+      ctx.moveTo(x-2,y-2);ctx.lineTo(x+2,y+2);ctx.moveTo(x+2,y-2);ctx.lineTo(x-2,y+2);
+    }
+    ctx.stroke();
+  }
+}
+function updateStepPaths(){
+  curvesForStep=data.layers.map(layer=>{
+    if(!layer.weights)return null;
+    let byStep=pathCache.get(layer);
+    if(!byStep){byStep=new Map();pathCache.set(layer,byStep);}
+    if(!byStep.has(eulerSteps))byStep.set(eulerSteps,ReflowEngine.eulerTrajectories(layer,eulerSteps));
+    return byStep.get(eulerSteps);
+  });
+}
+function comparisons(){
+  for(let j=0;j<2;j++){
+    const hits=data.layers[j]?.lineCross;
+    el('lines-'+j).textContent=hits?hits.length.toLocaleString('ko-KR'):'–';
+  }
+  frame();
+}
+function setTime(t){
+  phase=Math.max(0,Math.min(1,t));el('time').value=Math.round(phase*100);
+  el('time-val').textContent='t = '+phase.toFixed(2);frame();
+}
+function stop(){playing=false;cancelAnimationFrame(animation);el('play').innerHTML='<span aria-hidden="true">▶</span>';el('play').setAttribute('aria-label','궤적 재생');}
+el('play').onclick=()=>{
+  if(playing){stop();return;}
+  if(phase>=.999)setTime(0);
+  playing=true;el('play').innerHTML='<span aria-hidden="true">Ⅱ</span>';el('play').setAttribute('aria-label','일시 정지');
+  const start=performance.now()-phase*3000;
+  function tick(now){setTime((now-start)/3000);if(phase<1&&playing)animation=requestAnimationFrame(tick);else stop();}
+  animation=requestAnimationFrame(tick);
+};
+el('time').oninput=()=>{stop();setTime(+el('time').value/100);};
+el('marks').onchange=frame;
+el('show-field').onchange=frame;
+for(const {canvas} of plots){
+  canvas.onpointermove=e=>{
+    const rect=canvas.getBoundingClientRect(),p=projection(rect.width,rect.height);
+    const x=e.clientX-rect.left,y=e.clientY-rect.top;let best=14,nearest=null;
+    if(!data.layers[0])return;
+    data.layers[0].lines.forEach((path,i)=>{
+      const d=Math.hypot(p.x(path[0][0])-x,p.y(path[0][1])-y);if(d<best){best=d;nearest=i;}
+    });
+    if(nearest!==selected){selected=nearest;frame();}
+  };
+  canvas.onpointerleave=()=>{selected=null;frame();};
+}
+function countWithin(sorted,radius){
+  let lo=0,hi=sorted.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(sorted[mid]<=radius)lo=mid+1;else hi=mid;}
+  return lo;
+}
+function measurements(){
+  const radius=+el('radius').value,goal=+el('goal').value,n=eulerSteps;
+  el('radius-val').textContent=radius.toFixed(2);el('goal-val').textContent=goal+'%';el('rate-heading').textContent=n+'스텝 도착률';
+  const curves=[0,1].map(j=>{
+    const rows=data.layers[j]?.errors;
+    if(!rows){
+      el('minimum-'+j).textContent='–';el('rate-'+j).textContent='';return null;
+    }
+    const counts=rows.map(row=>countWithin(row,radius));
+    const first=counts.findIndex(cnt=>100*cnt>=goal*data.evaluation);
+    el('minimum-'+j).textContent=first<0?'32 이내 미달':(first+1)+' 스텝';
+    const cnt=counts[n-1];el('rate-'+j).textContent='Reflow '+(j?'후 ':'전 ')+(100*cnt/data.evaluation).toFixed(1)+'% ('+cnt+'/'+data.evaluation+')';
+    return counts.map(cnt=>100*cnt/data.evaluation);
+  });
+  drawChart(curves,goal,n);
+}
+function chartLayout(w,h){return {left:41,right:w-12,top:12,bottom:h-24};}
+function drawChart(curves,goal,n){
+  const info=canvasInfo(el('success-chart'));if(!info)return;
+  const {w,h,ctx}=info,{left,right,top,bottom}=chartLayout(w,h);
+  const x=i=>left+(right-left)*(i-1)/31,y=v=>bottom-(bottom-top)*v/100;
+  ctx.font='11px ui-monospace, monospace';ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const v of [0,25,50,75,100]){
+    ctx.strokeStyle='#dfe5db';ctx.lineWidth=1;drawLine(ctx,left,y(v),right,y(v));
+    ctx.fillStyle='#567060';ctx.fillText(v+'%',left-5,y(v));
+  }
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(const i of [1,4,8,16,24,32]){ctx.fillStyle='#567060';ctx.fillText(String(i),x(i),bottom+7);}
+  ctx.setLineDash([4,4]);ctx.strokeStyle='#6a7862';drawLine(ctx,left,y(goal),right,y(goal));
+  ctx.setLineDash([2,3]);ctx.strokeStyle='#9aa89b';drawLine(ctx,x(n),top,x(n),bottom);ctx.setLineDash([]);
+  ['#ad673b','#35754c'].forEach((color,j)=>{
+    if(!curves[j])return;
+    ctx.beginPath();curves[j].forEach((v,i)=>{if(i===0)ctx.moveTo(x(1),y(v));else ctx.lineTo(x(i+1),y(v));});
+    ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.stroke();
+    dot(ctx,x(n),y(curves[j][n-1]),4.7,'#fff');dot(ctx,x(n),y(curves[j][n-1]),3.1,color);
+  });
+}
+el('plot-steps').oninput=()=>{
+  eulerSteps=Number(el('plot-steps').value);
+  el('plot-steps-val').textContent=eulerSteps;
+  updateStepPaths();comparisons();measurements();
+};
+for(const id of ['goal','radius'])el(id).oninput=measurements;
+function thumb(button){
+  const info=canvasInfo(button.querySelector('canvas'));if(!info)return;
+  const {w,h,ctx}=info,key=button.dataset.preset;
+  const r=ReflowEngine.rng(606),cfg={preset:key,centers:ReflowEngine.presets[key]};
+  // Fit both crescents at equal x/y scale in the small, wide thumbnail.
+  const moonScale=Math.min(w/5.4,h/2.9);
+  const scaleX=key==='moons'?moonScale:w/7.4;
+  const scaleY=key==='moons'?moonScale:h/6.1;
+  const radius=key==='moons'?Math.min(.85,moonScale*.1):1;
+  for(let i=0;i<95;i++){
+    const [x,y]=ReflowEngine.target(cfg,r);
+    dot(ctx,w/2+x*scaleX,h/2-y*scaleY,radius,'#4b7356ad');
+  }
+}
+const editorLimit=3.5;
+function editorMap(w,h){
+  // Controls use the same coordinate system as the sampled target.
+  return {x:v=>w*(.5+v/(2*editorLimit)),y:v=>h*(.5-v/(2*editorLimit))};
+}
+function drawEditor(){
+  const canvas=el('editor-canvas'),info=canvasInfo(canvas);if(!info)return;
+  const {ctx,w,h}=info,p=editorMap(w,h),r=ReflowEngine.rng(513);
+  for(let k=-3;k<=3;k++){
+    ctx.strokeStyle=k===0?'#bdcbba':'#dce5d5';ctx.lineWidth=1;
+    drawLine(ctx,p.x(k),0,p.x(k),h);drawLine(ctx,0,p.y(k),w,p.y(k));
+  }
+  for(let i=0;i<265;i++){const [x,y]=ReflowEngine.target(config,r);dot(ctx,p.x(x),p.y(y),1.3,'#507d5894');}
+  const nodes=el('handles').children;
+  config.centers.forEach(([x,y],i)=>{
+    if(nodes[i]){nodes[i].style.left=(100*p.x(x)/w)+'%';nodes[i].style.top=(100*p.y(y)/h)+'%';}
+  });
+}
+function clampCenter(x){return Math.max(-2.95,Math.min(2.95,Math.round(x*100)/100));}
+function editHandles(){
+  const host=el('handles');host.replaceChildren();
+  config.centers.forEach((_,i)=>{
+    const handle=document.createElement('button');handle.className='handle';
+    handle.setAttribute('aria-label','중심점 '+(i+1)+' 이동. 방향키로 조절');handle.title='드래그하거나 방향키로 이동';
+    let active=false,changed=false;
+    handle.onpointerdown=e=>{e.preventDefault();active=true;changed=false;handle.setPointerCapture(e.pointerId);};
+    handle.onpointermove=e=>{
+      if(!active)return;const rect=host.getBoundingClientRect();
+      const x=clampCenter(((e.clientX-rect.left)/rect.width-.5)*2*editorLimit);
+      const y=clampCenter((.5-(e.clientY-rect.top)/rect.height)*2*editorLimit);
+      if(x===config.centers[i][0]&&y===config.centers[i][1])return;
+      config.centers[i]=[x,y];changed=true;drawEditor();
+    };
+    const end=()=>{if(!active)return;active=false;if(changed)resetExperiment();};
+    handle.onpointerup=end;handle.onpointercancel=end;
+    handle.onkeydown=e=>{
+      const delta={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]}[e.key];if(!delta)return;
+      e.preventDefault();config.centers[i]=config.centers[i].map((v,j)=>clampCenter(v+delta[j]));drawEditor();resetExperiment();
+    };
+    host.append(handle);
+  });drawEditor();
+}
+function settings(){
+  el('seed-code').textContent=config.seed;
+  document.querySelectorAll('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(config.preset===b.dataset.preset)));
+}
+document.querySelectorAll('[data-preset]').forEach(b=>{
+  b.onclick=()=>{const preset=b.dataset.preset;if(config.preset===preset)return;
+    config.preset=preset;config.centers=copy(ReflowEngine.presets[preset]);editHandles();resetExperiment();};
+});
+el('reset-center').onclick=()=>{const centers=ReflowEngine.presets[config.preset];if(JSON.stringify(config.centers)===JSON.stringify(centers))return;config.centers=copy(centers);editHandles();resetExperiment();};
+el('new-seed').onclick=()=>{
+  config.seed=(Math.imul(config.seed,1664525)+1013904223)>>>0;
+  resetExperiment();
+};
+
+const stages=[
+  {fn:'trainFirst',button:'train-first',panel:'first-pending',label:'첫 모델 학습',busy:'첫 모델 학습 중'},
+  {fn:'makeRectifiedPairs',button:'make-pairs',panel:'pairs-pending',label:'Rectified pair 생성',busy:'Rectified pair 생성 중'},
+  {fn:'trainReflow',button:'train-reflow',panel:'reflow-pending',label:'Reflow 학습',busy:'Reflow 학습 중'}
+];
+function nextStage(){
+  if(!data.layers[0].weights)return 0;
+  if(!data.layers[1])return 1;
+  return data.layers[1].weights?stages.length:2;
+}
+function refreshResults(){
+  selected=null;
+  el('show-field').disabled=!data.layers[0].weights;
+  bounds();updateStepPaths();comparisons();measurements();
+  const next=nextStage();
+  stages.forEach((stage,index)=>{
+    el(stage.panel).hidden=index<next;
+    const button=el(stage.button);
+    button.disabled=Boolean(running)||index!==next;
+    button.textContent=running===stage?stage.busy:stage.label;
+  });
+}
+function taskDone(){
+  running=null;document.body.removeAttribute('data-busy');
+  el('training-progress').hidden=true;
+  el('run-status').textContent='';el('status-percent').textContent='';el('run-note').textContent='';
+}
+function resetExperiment(){
+  ++job;
+  if(worker){worker.terminate();worker=null;}
+  stop();taskDone();settings();
+  data=ReflowEngine.makeProblem(copy(config));
+  refreshResults();
+}
+function accept(stage,result){
+  taskDone();
+  if(stage.fn==='trainFirst'){
+    data.refs=result.refs;
+    Object.assign(data.layers[0],result.trained);
+  }else if(stage.fn==='makeRectifiedPairs'){
+    data.layers.push(result);
+  }else{
+    Object.assign(data.layers[1],result);
+  }
+  refreshResults();
+}
+function report(stage,pct){
+  el('run-status').textContent=stage;el('status-percent').textContent=pct+'%';
+}
+for(const stage of stages)el(stage.button).onclick=()=>launch(stage);
+async function launch(stage){
+  if(running||stage!==stages[nextStage()])return;
+  const token=++job,fn=stage.fn,payload=data;
+  running=stage;
+  stop();
+  document.body.setAttribute('data-busy',fn);
+  el('run-note').textContent='';
+  el('training-progress').hidden=false;
+  report(stage.busy,0);refreshResults();
+  function fail(){
+    if(token!==job)return;
+    taskDone();
+    el('run-note').textContent=stage.label+' 중단. 다시 시도해 주세요.';
+    refreshResults();
+  }
+  async function fallback(){
+    try{
+      const result=await ReflowEngine[fn](payload,(s,p)=>{
+        if(token!==job)throw Error('superseded');report(s,p);
+      });
+      if(token===job)accept(stage,result);
+    }catch(e){fail();}
+  }
+  try{
+    if(!workerURL){
+      const code=el('engine-source').textContent+'\nself.onmessage=async e=>{try{const {fn,payload}=e.data;const result=await ReflowEngine[fn](payload,(stage,pct)=>postMessage({stage,pct}));postMessage({result});}catch(err){postMessage({failed:true});}};';
+      workerURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    }
+    const own=new Worker(workerURL);worker=own;
+    own.onmessage=e=>{
+      if(token!==job)return;
+      if(e.data.result){own.terminate();worker=null;accept(stage,e.data.result);}
+      else if(e.data.failed){own.terminate();worker=null;fail();}
+      else report(e.data.stage,e.data.pct);
+    };
+    own.onerror=()=>{own.terminate();if(token===job){worker=null;fallback();}};
+    own.postMessage({fn,payload});
+  }catch(e){await fallback();}
+}
+const method=el('method');
+el('show-method').onclick=()=>method.showModal();
+el('close-method').onclick=()=>method.close();
+method.addEventListener('click',e=>{if(e.target!==method)return;const r=method.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)method.close();});
+function resize(){
+  document.querySelectorAll('[data-preset]').forEach(thumb);
+  drawEditor();frame();measurements();
+}
+settings();editHandles();refreshResults();
+if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(resize);['lines-before','editor','success-chart'].forEach(id=>observer.observe(el(id)));
+}
+window.addEventListener('resize',resize);resize();
+</script>
+</body></html>
